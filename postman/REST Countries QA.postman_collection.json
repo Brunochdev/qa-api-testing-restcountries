@@ -1,0 +1,70 @@
+{
+  "info": {
+    "_postman_id": "6912a39b-fa36-4827-bc0b-0aded67a0478",
+    "name": "REST Countries QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "46471815",
+    "_collection_link": "https://go.postman.co/collection/46471815-6912a39b-fa36-4827-bc0b-0aded67a0478?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET - Country by Name (Brazil)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "\r",
+              "// Função que cria um teste onte \"nome do teste\" e depois a função\r",
+              "pm.test(\"Status code is 200\", function () { //\"pm\" é um objeto que o Postman da pronto, usado pra acessar respostas, validar, escrever testes, etc\r",
+              "    pm.response.to.have.status(200);// passado uma instrução onde o status precisa ser 200\r",
+              "});\r",
+              "\r",
+              "if (pm.response.code ===200){\r",
+              "\r",
+              "    const jsonData = pm.response.json()//significa pegue a resposta e transforme em JSON\r",
+              "\r",
+              "    pm.test(\"Response has country name\", function () {\r",
+              "        pm.expect(jsonData[0].name.common).to.eql(\"Brazil\");//jsonData é a resposta; [0] é a posição pq é uma lista; .nam.comom é o campo dentro do JSON; pm.expect é a validação\r",
+              "}); //ou seja. a função espera que na posição 0 do campo common dentro de name que vem de uma resposta JSON o nome seja Brazil\r",
+              "\r",
+              "    pm.test(\"Response has region\", function () {\r",
+              "    pm.expect(jsonData[0].region).to.exist;\r",
+              "});\r",
+              "\r",
+              "    pm.test(\"Response has population\", function () {\r",
+              "    pm.expect(jsonData[0].population).to.exist;\r",
+              "});\r",
+              "}\r",
+              "//todo esse script é colocado dentro do post-response na aba scripts pq eu preciso da resposta da api para validar os dados. No fim tudo é validado no Test Results"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restcountries.com/v3.1/name/brazil",
+          "protocol": "https",
+          "host": [
+            "restcountries",
+            "com"
+          ],
+          "path": [
+            "v3.1",
+            "name",
+            "brazil"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
