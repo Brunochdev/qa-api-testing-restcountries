@@ -15,7 +15,6 @@
           "script": {
             "exec": [
               "\r",
-              "// Função que cria um teste onte \"nome do teste\" e depois a função\r",
               "pm.test(\"Status code is 200\", function () { //\"pm\" é um objeto que o Postman da pronto, usado pra acessar respostas, validar, escrever testes, etc\r",
               "    pm.response.to.have.status(200);// passado uma instrução onde o status precisa ser 200\r",
               "});\r",
@@ -65,6 +64,84 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "GET - Countries by Region (Europe)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "const pais = jsonData.find(pais => pais.name.common === \"Portugal\");\r",
+              "\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Portugal exists in response\", function () {\r",
+              "    pm.expect(pais).to.exist;\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Portugal name in Japanese is correct\", function () {\r",
+              "    pm.expect(pais.translations.jpn.common).to.eql(\"ポルトガル\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restcountries.com/v3.1/region/europe",
+          "protocol": "https",
+          "host": [
+            "restcountries",
+            "com"
+          ],
+          "path": [
+            "v3.1",
+            "region",
+            "europe"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
     }
   ]
 }
