@@ -14,28 +14,26 @@
           "listen": "test",
           "script": {
             "exec": [
-              "\r",
-              "pm.test(\"Status code is 200\", function () { //\"pm\" é um objeto que o Postman da pronto, usado pra acessar respostas, validar, escrever testes, etc\r",
-              "    pm.response.to.have.status(200);// passado uma instrução onde o status precisa ser 200\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
               "});\r",
               "\r",
-              "if (pm.response.code ===200){\r",
+              "if (pm.response.code === 200) {\r",
               "\r",
-              "    const jsonData = pm.response.json()//significa pegue a resposta e transforme em JSON\r",
+              "    const jsonData = pm.response.json();\r",
               "\r",
-              "    pm.test(\"Response has country name\", function () {\r",
-              "        pm.expect(jsonData[0].name.common).to.eql(\"Brazil\");//jsonData é a resposta; [0] é a posição pq é uma lista; .nam.comom é o campo dentro do JSON; pm.expect é a validação\r",
-              "}); //ou seja. a função espera que na posição 0 do campo common dentro de name que vem de uma resposta JSON o nome seja Brazil\r",
+              "    pm.test(\"Response has correct country name\", function () {\r",
+              "        pm.expect(jsonData[0].name.common).to.eql(pm.environment.get(\"brazil_expected\"));\r",
+              "    });\r",
               "\r",
-              "    pm.test(\"Response has region\", function () {\r",
-              "    pm.expect(jsonData[0].region).to.exist;\r",
-              "});\r",
+              "    pm.test(\"Response has correct region\", function () {\r",
+              "        pm.expect(jsonData[0].region).to.eql(pm.environment.get(\"region_america\"));\r",
+              "    });\r",
               "\r",
               "    pm.test(\"Response has population\", function () {\r",
-              "    pm.expect(jsonData[0].population).to.exist;\r",
-              "});\r",
-              "}\r",
-              "//todo esse script é colocado dentro do post-response na aba scripts pq eu preciso da resposta da api para validar os dados. No fim tudo é validado no Test Results"
+              "        pm.expect(jsonData[0].population).to.exist;\r",
+              "    });\r",
+              "}"
             ],
             "type": "text/javascript",
             "packages": {},
@@ -50,43 +48,47 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://restcountries.com/v3.1/name/brazil",
-          "protocol": "https",
+          "raw": "{{base_url}}/v3.1/name/{{brazil_expected}}",
           "host": [
-            "restcountries",
-            "com"
+            "{{base_url}}"
           ],
           "path": [
             "v3.1",
             "name",
-            "brazil"
+            "{{brazil_expected}}"
           ]
         }
       },
       "response": []
     },
     {
-      "name": "GET - Countries by Region (Europe)",
+      "name": "GET - Countries by Region (Europe) - Portugal Data",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "const jsonData = pm.response.json();\r",
-              "\r",
-              "const pais = jsonData.find(pais => pais.name.common === \"Portugal\");\r",
-              "\r",
               "pm.test(\"Status code is 200\", function () {\r",
               "    pm.response.to.have.status(200);\r",
               "});\r",
               "\r",
-              "pm.test(\"Portugal exists in response\", function () {\r",
-              "    pm.expect(pais).to.exist;\r",
-              "});\r",
+              "if (pm.response.code === 200) {\r",
               "\r",
-              "pm.test(\"Portugal name in Japanese is correct\", function () {\r",
-              "    pm.expect(pais.translations.jpn.common).to.eql(\"ポルトガル\");\r",
-              "});"
+              "    const jsonData = pm.response.json();\r",
+              "\r",
+              "    const pais = jsonData.find(p => \r",
+              "        p.name.common === pm.environment.get(\"portugal_expected\")\r",
+              "    );\r",
+              "\r",
+              "    pm.test(\"Country exists in response\", function () {\r",
+              "        pm.expect(pais).to.exist;\r",
+              "    });\r",
+              "\r",
+              "    pm.test(\"Country name in Japanese is correct\", function () {\r",
+              "        pm.expect(pais.translations.jpn.common)\r",
+              "            .to.eql(pm.environment.get(\"country_portugal_jpn\"));\r",
+              "    });\r",
+              "}"
             ],
             "type": "text/javascript",
             "packages": {},
@@ -98,16 +100,81 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://restcountries.com/v3.1/region/europe",
-          "protocol": "https",
+          "raw": "{{base_url}}/v3.1/region/{{region_europe}}",
           "host": [
-            "restcountries",
-            "com"
+            "{{base_url}}"
           ],
           "path": [
             "v3.1",
             "region",
-            "europe"
+            "{{region_europe}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Countries by Region (Europe) - Loop Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "if (pm.response.code === 200) {\r",
+              "\r",
+              "    const jsonData = pm.response.json();\r",
+              "\r",
+              "    pm.test(\"Response is not empty\", function () {\r",
+              "        pm.expect(jsonData.length).to.be.above(0);\r",
+              "    });\r",
+              "\r",
+              "    pm.test(\"All countries belong to expected region\", function () {\r",
+              "        jsonData.forEach(pais => {\r",
+              "            pm.expect(pais.region).to.eql(pm.environment.get(\"region_europe\"));\r",
+              "        });\r",
+              "    });\r",
+              "\r",
+              "    pm.test(\"All countries have a name\", function () {\r",
+              "        jsonData.forEach(pais => {\r",
+              "            pm.expect(pais.name.common).to.exist;\r",
+              "        });\r",
+              "    });\r",
+              "\r",
+              "    pm.test(\"All countries have population greater than 0\", function () {\r",
+              "        jsonData.forEach(pais => {\r",
+              "            pm.expect(pais.population).to.be.above(0);\r",
+              "        });\r",
+              "    });\r",
+              "\r",
+              "    pm.test(\"All countries have capital defined\", function () {\r",
+              "        jsonData.forEach(pais => {\r",
+              "            pm.expect(pais.capital).to.exist;\r",
+              "        });\r",
+              "    });\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v3.1/region/{{region_europe}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v3.1",
+            "region",
+            "{{region_europe}}"
           ]
         }
       },
